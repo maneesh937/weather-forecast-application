@@ -1,0 +1,68 @@
+
+{% extends 'weather/base.html' %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <h2 class="mb-4">My Favorite Cities</h2>
+
+    {% if favorite_cities %}
+
+        <div class="row">
+
+            {% for city in favorite_cities %}
+
+                <div class="col-md-4 mb-3">
+
+                    <div class="card shadow-sm">
+
+                        <div class="card-body">
+
+                            <h5 class="card-title">
+                                {{ city.city_name }}
+                            </h5>
+
+                            <a href="{% url 'home' %}?city={{ city.city_name|urlencode }}"
+                               class="btn btn-primary btn-sm">
+                                Check Weather
+                            </a>
+
+                            <form method="POST"
+                                  action="{% url 'remove_favorite' city.id %}"
+                                  class="d-inline">
+
+                                {% csrf_token %}
+
+                                <button type="submit"
+                                        class="btn btn-danger btn-sm">
+                                    Remove
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="alert alert-info">
+            You haven't added any favorite cities yet.
+        </div>
+
+    {% endif %}
+
+    <a href="{% url 'home' %}" class="btn btn-secondary mt-3">
+        Back to Home
+    </a>
+
+</div>
+
+{% endblock %}

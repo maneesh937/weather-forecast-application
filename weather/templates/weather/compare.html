@@ -1,0 +1,95 @@
+
+{% extends 'weather/base.html' %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <h2 class="text-center mb-4">Compare Weather</h2>
+
+    <div class="card shadow p-4">
+
+        <form method="GET" action="{% url 'compare_weather' %}">
+
+            <div class="row">
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">First City</label>
+                    <input type="text"
+                           name="city1"
+                           class="form-control"
+                           placeholder="Enter first city"
+                           required>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Second City</label>
+                    <input type="text"
+                           name="city2"
+                           class="form-control"
+                           placeholder="Enter second city"
+                           required>
+                </div>
+
+            </div>
+
+            <div class="text-center">
+                <button type="submit" class="btn btn-primary">
+                    Compare Weather
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+
+    {% if error %}
+        <div class="alert alert-danger mt-4">
+            {{ error }}
+        </div>
+    {% endif %}
+
+    {% if city1_data and city2_data %}
+
+        <div class="row mt-4">
+
+            <div class="col-md-6 mb-3">
+                <div class="card shadow p-3">
+                    <h4>{{ city1_data.city }}</h4>
+                    <h2>{{ city1_data.temperature }} °C</h2>
+                    <p>{{ city1_data.description }}</p>
+                    <p>Humidity: {{ city1_data.humidity }}%</p>
+                    <p>Wind Speed: {{ city1_data.wind_speed }} m/s</p>
+                </div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <div class="card shadow p-3">
+                    <h4>{{ city2_data.city }}</h4>
+                    <h2>{{ city2_data.temperature }} °C</h2>
+                    <p>{{ city2_data.description }}</p>
+                    <p>Humidity: {{ city2_data.humidity }}%</p>
+                    <p>Wind Speed: {{ city2_data.wind_speed }} m/s</p>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="card shadow mt-4 p-4 text-center">
+
+            <h4>Temperature Comparison</h4>
+
+            <h5>{{ warmer_city }}</h5>
+
+            <p>
+                Temperature Difference:
+                <strong>{{ temperature_difference }} °C</strong>
+            </p>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

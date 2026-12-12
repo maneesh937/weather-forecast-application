@@ -1,0 +1,75 @@
+
+{% extends 'weather/base.html' %}
+
+{% block title %}Weather Dashboard{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <h2 class="text-center mb-4">Weather Dashboard</h2>
+
+    <div class="row text-center">
+
+        <div class="col-md-4 mb-3">
+            <div class="card shadow p-3">
+                <h5>Total Searches</h5>
+                <h2>{{ total_searches }}</h2>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card shadow p-3">
+                <h5>Highest Temperature</h5>
+                <h2>
+                    {% if highest_temperature %}
+                        {{ highest_temperature.temperature }} °C
+                    {% else %}
+                        N/A
+                    {% endif %}
+                </h2>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card shadow p-3">
+                <h5>Average Temperature</h5>
+                <h2>{{ average_temperature }} °C</h2>
+            </div>
+        </div>
+
+    </div>
+
+    <h4 class="mt-4 mb-3">Recent Searches</h4>
+
+    {% if recent_searches %}
+    <div class="table-responsive">
+        <table class="table table-bordered table-striped">
+            <thead class="table-dark">
+                <tr>
+                    <th>City</th>
+                    <th>Temperature</th>
+                    <th>Condition</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in recent_searches %}
+                <tr>
+                    <td>{{ item.city }}</td>
+                    <td>{{ item.temperature }} °C</td>
+                    <td>{{ item.description }}</td>
+                    <td>{{ item.searched_at|date:"d-m-Y H:i" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <p>No weather searches available yet.</p>
+    {% endif %}
+
+</div>
+
+{% endblock %}

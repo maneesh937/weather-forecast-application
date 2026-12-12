@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Weather Forecast{% endblock %}</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'weather/style.css' %}">
+    <link rel="icon" href="https://purepng.com/public/uploads/large/purepng.com-weather-iconsymbolsiconsapple-iosiosios-8-iconsios-8-721522596142qx4ep.png" type="image/png">
+</head>
+<body>
+    
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+
+        <a class="navbar-brand" href="/">
+            Weather Forecast
+        </a>
+
+        <button class="navbar-toggler" type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#navbarContent"
+                aria-controls="navbarContent"
+                aria-expanded="false"
+                aria-label="Toggle navigation">
+
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarContent">
+
+            <div class="navbar-nav ms-auto align-items-lg-center">
+
+                {% if user.is_authenticated %}
+
+                    <span class="text-white me-3">
+                        Welcome, {{ user.username }}
+                    </span>
+
+                    <a href="{% url 'home' %}"
+                       class="btn btn-outline-light btn-sm me-2">
+                        Home
+                    </a>
+
+                    <a href="{% url 'dashboard' %}"
+                       class="btn btn-outline-light btn-sm me-2">
+                        Dashboard
+                    </a>
+
+                    <a href="{% url 'history' %}"
+                       class="btn btn-outline-light btn-sm me-2">
+                        My History
+                    </a>
+
+                    <form method="POST"
+                          action="{% url 'logout' %}"
+                          class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit"
+                                class="btn btn-danger btn-sm">
+                            Logout
+                        </button>
+                    </form>
+
+                    <li class="nav-item">
+    <a class="nav-link" href="{% url 'favorites' %}">
+        Favorite Cities
+    </a>
+</li>
+
+<li class="nav-item">
+    <a class="nav-link" href="{% url 'compare_weather' %}">
+        Compare Weather
+    </a>
+</li>
+
+                {% else %}
+
+                    <a href="{% url 'login' %}"
+                       class="btn btn-outline-light btn-sm me-2">
+                        Login
+                    </a>
+
+                    <a href="{% url 'register' %}"
+                       class="btn btn-primary btn-sm">
+                        Register
+                    </a>
+
+                {% endif %}
+
+            </div>
+        </div>
+    </div>
+</nav>
+
+
+    <main class="container mt-5">
+        {% block content %}{% endblock %}
+    </main>
+    <footer class="bg-dark text-white text-center py-3 mt-5">
+    <div class="container">
+        <p class="mb-1">Weather Forecast Application</p>
+        <small>
+            Get real-time weather updates and forecasts.
+        </small>
+        <p class="mb-0 mt-2">
+            &copy; 2026 Weather Forecast. All Rights Reserved.
+        </p>
+    </div>
+</footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+document.getElementById("weatherForm")?.addEventListener("submit", function() {
+    document.getElementById("loadingMessage").style.display = "block";
+});
+</script>
+<script>
+
+function changeTemperature(unit) {
+    document.querySelectorAll(".temperature-value").forEach(function(element) {
+        let celsius = parseFloat(element.dataset.celsius);
+        let temperature;
+
+        if (unit === "F") {
+            temperature = (celsius * 9 / 5) + 32;
+        } 
+        else if (unit === "K") {
+            temperature = celsius + 273.15;
+        } 
+        else {
+            temperature = celsius;
+        }
+
+        let symbol = unit === "K" ? "K" : "°" + unit;
+
+        element.textContent = temperature.toFixed(1) + " " + symbol;
+    });
+}
+
+</script>
+
+<script>
+function getCurrentLocation() {
+    if (!navigator.geolocation) {
+        alert("Geolocation is not supported by your browser.");
+        return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+        function(position) {
+            const lat = position.coords.latitude;
+            const lon = position.coords.longitude;
+
+            window.location.href =
+                `/?lat=${lat}&lon=${lon}`;
+        },
+        function(error) {
+    let message = "";
+
+    switch (error.code) {
+        case error.PERMISSION_DENIED:
+            message = "Location permission denied. Please allow location access in your browser.";
+            break;
+
+        case error.POSITION_UNAVAILABLE:
+            message = "Your current location is unavailable. Check Windows location services.";
+            break;
+
+        case error.TIMEOUT:
+            message = "Location request timed out. Please try again.";
+            break;
+
+        default:
+            message = "An unknown location error occurred.";
+    }
+
+    alert(message);
+}
+    );
+}
+</script>
+</body>
+</html>

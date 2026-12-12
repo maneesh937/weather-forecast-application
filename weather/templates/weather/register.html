@@ -1,0 +1,30 @@
+
+{% extends 'weather/base.html' %}
+
+{% block title %}Register{% endblock %}
+
+{% block content %}
+
+<div class="weather-container">
+
+    <h2 class="text-center">Create Account</h2>
+    <p class="text-center">Register to access Weather Forecast</p>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <button type="submit" class="btn btn-primary w-100">
+            Register
+        </button>
+    </form>
+
+    <p class="text-center mt-3">
+        Already have an account?
+        <a href="{% url 'login' %}">Login here</a>
+    </p>
+
+</div>
+
+{% endblock %}

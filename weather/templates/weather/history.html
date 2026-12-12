@@ -1,0 +1,76 @@
+
+{% extends 'weather/base.html' %}
+
+{% block title %}Weather Search History{% endblock %}
+
+{% block content %}
+
+<div class="weather-container">
+
+    <h2 class="text-center mb-4">My Weather Search History</h2>
+
+    {% if history %}
+<div class="text-end mb-3">
+    <form method="POST" action="{% url 'clear_history' %}"
+          onsubmit="return confirm('Are you sure you want to delete all your weather history?');">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">
+            Clear All History
+        </button>
+    </form>
+</div>
+{% endif %}
+
+    {% if history %}
+
+    <div class="table-responsive">
+        <table class="table table-bordered table-striped">
+
+            <thead class="table-dark">
+                <tr>
+                    <th>City</th>
+                    <th>Temperature</th>
+                    <th>Humidity</th>
+                    <th>Wind Speed</th>
+                    <th>Condition</th>
+                    <th>Date</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in history %}
+                <tr>
+                    <td>{{ item.city }}</td>
+                    <td>{{ item.temperature }} °C</td>
+                    <td>{{ item.humidity }}%</td>
+                    <td>{{ item.wind_speed }} m/s</td>
+                    <td>{{ item.description }}</td>
+                    <td>{{ item.searched_at|date:"d-m-Y H:i" }}</td>
+
+                    <td>
+    <form method="POST" action="{% url 'delete_history' item.id %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger btn-sm">
+            Delete
+        </button>
+    </form>
+</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+
+        </table>
+    </div>
+
+    {% else %}
+
+    <p class="text-center">
+        You haven't searched for any cities yet.
+    </p>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

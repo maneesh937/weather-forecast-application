@@ -1,0 +1,44 @@
+
+{% extends 'weather/base.html' %}
+
+{% block title %}Login{% endblock %}
+
+{% block content %}
+
+<div class="weather-container">
+
+    <h2 class="text-center">User Login</h2>
+    <p class="text-center">Login to access weather information</p>
+
+    {% if form.errors %}
+        <div class="alert alert-danger">
+            Invalid username or password.
+        </div>
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <div class="mb-3">
+            <label class="form-label">Username</label>
+            {{ form.username }}
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Password</label>
+            {{ form.password }}
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100">
+            Login
+        </button>
+    </form>
+
+    <p class="text-center mt-3">
+        Don't have an account?
+        <a href="{% url 'register' %}">Register here</a>
+    </p>
+
+</div>
+
+{% endblock %}

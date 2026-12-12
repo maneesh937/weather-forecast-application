@@ -1,0 +1,282 @@
+{% extends 'weather/base.html' %}
+
+{% block title %}Weather Forecast{% endblock %}
+
+{% block content %}
+
+<div class="weather-container text-center
+    {% if weather_data %}
+        {{ weather_data.description|lower|cut:" " }}
+    {% endif %}">
+
+    <h1>Weather Forecast Application</h1>
+    <p>Check real-time weather information for your city.</p>
+
+
+    <form method="GET" class="mt-4" id="weatherForm">
+        <div class="input-group mb-3">
+            <input type="text" name="city" id="city" class="form-control" placeholder="Enter city name"
+                value="{{ request.GET.city|default:'' }}" list="city-suggestions" autocomplete="off" required>
+
+            <datalist id="city-suggestions">
+                <option value="Hyderabad">
+                <option value="Vijayawada">
+                <option value="Chennai">
+                <option value="Bengaluru">
+                <option value="Mumbai">
+                <option value="Delhi">
+                <option value="Kolkata">
+                <option value="Pune">
+                <option value="Visakhapatnam">
+                <option value="Tirupati">
+                <option value="New York">
+                <option value="London">
+                <option value="Dubai">
+            </datalist>
+
+            <button class="btn btn-primary" type="submit">
+                Search
+            </button>
+
+            <a href="{% url 'home' %}" class="btn btn-secondary">
+                Clear
+            </a>
+        </div>
+
+        <div id="loadingMessage" class="mt-3 text-center" style="display: none;">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+
+            <p class="text-primary mt-2">
+                Fetching weather data...
+            </p>
+        </div>
+    </form>
+
+
+    {% if recent_searches %}
+
+    <div class="card shadow-sm mt-4 p-3">
+
+        <h5 class="mb-3">Recent Searches</h5>
+
+        <div class="d-flex flex-wrap gap-2">
+
+            {% for item in recent_searches %}
+
+            <a href="{% url 'home' %}?city={{ item.city|urlencode }}" class="btn btn-outline-primary btn-sm">
+
+                {{ item.city }}
+
+            </a>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+
+    <form method="POST" action="{% url 'add_favorite' %}" class="mt-3">
+        {% csrf_token %}
+
+        <input type="hidden" name="city_name" value="{{ weather_data.city }}">
+
+        <button type="submit" class="btn btn-warning">
+            ⭐ Add to Favorites
+        </button>
+    </form>
+
+
+    <div class="text-center mt-3">
+        <button type="button" class="btn btn-success" onclick="getCurrentLocation()">
+            <i class="bi bi-geo-alt-fill"></i>
+            Use My Location
+        </button>
+    </div>
+
+
+    {% if error %}
+    <div class="alert alert-danger mt-3">
+        {{ error }}
+    </div>
+    {% endif %}
+
+    {% if error %}
+    <div class="alert alert-danger alert-dismissible fade show mt-3" role="alert">
+        <strong>Weather Error!</strong> {{ error }}
+
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    {% endif %}
+
+    {% if forecast_error %}
+    <div class="alert alert-warning alert-dismissible fade show mt-3" role="alert">
+        <strong>Forecast Notice!</strong> {{ forecast_error }}
+
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    {% endif %}
+
+    {% if weather_data %}
+    <div class="weather-result mt-4">
+
+        <h2>{{ weather_data.city }}, {{ weather_data.country }}</h2>
+
+        <img src="https://openweathermap.org/img/wn/{{ weather_data.icon }}@4x.png" alt="{{ weather_data.description }}"
+            class="weather-icon">
+        <h1>
+            <span class="temperature-value" data-celsius="{{ weather_data.temperature }}">
+                {{ weather_data.temperature|floatformat:1 }} °C
+            </span>
+        </h1>
+
+        <div class="mt-2">
+            <button type="button" class="btn btn-primary btn-sm" onclick="changeTemperature('C')">
+                °C
+            </button>
+
+            <button type="button" class="btn btn-outline-primary btn-sm" onclick="changeTemperature('F')">
+                °F
+            </button>
+
+            <button type="button" class="btn btn-outline-primary btn-sm" onclick="changeTemperature('K')">
+                K
+            </button>
+        </div>
+
+
+        <h4>{{ weather_data.description }}</h4>
+
+        <div class="row mt-4">
+
+            <div class="col-md-6 mb-3">
+                <div class="weather-card">
+                    <h5>Humidity</h5>
+                    <h3>{{ weather_data.humidity }}%</h3>
+                </div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <div class="weather-card">
+                    <h5>Wind Speed</h5>
+                    <h3>{{ weather_data.wind_speed }} m/s</h3>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="card shadow mt-4 p-3">
+        <h4 class="text-center mb-3">
+            Additional Weather Details
+        </h4>
+
+        <div class="row text-center">
+
+            <div class="col-md-4 mb-3">
+                <h6>Feels Like</h6>
+                <p>
+                    <span class="temperature-value" data-celsius="{{ weather_data.feels_like }}">
+                        {{ weather_data.feels_like|floatformat:1 }} °C
+                    </span>
+                </p>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <h6>Pressure</h6>
+                <p>{{ weather_data.pressure }} hPa</p>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <h6>Visibility</h6>
+                <p>{{ weather_data.visibility }} km</p>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <h6>Wind Direction</h6>
+                <p>{{ weather_data.wind_direction }}°</p>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <h6>Sunrise</h6>
+                <p>{{ weather_data.sunrise|date:"H:i" }} UTC</p>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <h6>Sunset</h6>
+                <p>{{ weather_data.sunset|date:"H:i" }} UTC</p>
+            </div>
+
+        </div>
+        {% if weather_tip %}
+        <div class="alert alert-info shadow mt-4">
+            <h5>
+                <i class="bi bi-lightbulb-fill"></i>
+                Weather Recommendation
+            </h5>
+
+            <p class="mb-0">{{ weather_tip }}</p>
+        </div>
+        {% endif %}
+
+        {% if weather_alert %}
+        <div class="alert alert-warning shadow mt-4">
+            <h5>Weather Alert</h5>
+            <p class="mb-0">{{ weather_alert }}</p>
+        </div>
+        {% endif %}
+    </div>
+
+    {% endif %}
+
+
+    {% if forecast_error %}
+    <div class="alert alert-warning mt-3">
+        {{ forecast_error }}
+    </div>
+    {% endif %}
+
+    {% if forecast_data %}
+    <div class="forecast-section mt-5">
+
+        <h2 class="mb-4">5-Day Weather Forecast</h2>
+
+        <div class="row">
+
+            {% for day in forecast_data %}
+            <div class="col-md-6 col-lg-4 mb-3">
+
+                <div class="forecast-card text-center">
+
+                    <h5>{{ day.date }}</h5>
+
+                    <img src="https://openweathermap.org/img/wn/{{ day.icon }}@2x.png" alt="{{ day.description }}">
+
+                    <h4>{{ day.average }} °C</h4>
+
+                    <p>{{ day.description }}</p>
+
+                    <p>
+                        Min: {{ day.minimum }} °C<br>
+                        Max: {{ day.maximum }} °C
+                    </p>
+
+                </div>
+
+            </div>
+            {% endfor %}
+
+        </div>
+
+    </div>
+    {% endif %}
+
+
+</div>
+
+{% endblock %}
